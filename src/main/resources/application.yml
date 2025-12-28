@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: fx-deals
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/fxdeals?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: fxdeals
+    password: fxdeals123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO

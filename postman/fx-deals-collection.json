@@ -1,0 +1,652 @@
+{
+  "info": {
+    "name": "FX Deals API",
+    "description": "FX Deals Data Warehouse API Collection for Bloomberg\n\nThis collection contains all API endpoints for importing and managing FX deals.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Import Deals",
+      "item": [
+        {
+          "name": "Import Single Deal - Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-001\",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000000.50\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            },
+            "description": "Import a single valid FX deal"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has SUCCESS status', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('SUCCESS');",
+                  "});",
+                  "",
+                  "pm.test('Success count is 1', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.successCount).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test('Failed count is 0', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.failedCount).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import Multiple Deals - Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-BATCH-001\",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000000.50\n    },\n    {\n        \"dealUniqueId\": \"FX-BATCH-002\",\n        \"fromCurrencyCode\": \"GBP\",\n        \"toCurrencyCode\": \"JPY\",\n        \"dealTimestamp\": \"2024-01-15T11:00:00\",\n        \"dealAmount\": 500000.00\n    },\n    {\n        \"dealUniqueId\": \"FX-BATCH-003\",\n        \"fromCurrencyCode\": \"CHF\",\n        \"toCurrencyCode\": \"AUD\",\n        \"dealTimestamp\": \"2024-01-15T12:00:00\",\n        \"dealAmount\": 750000.25\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            },
+            "description": "Import multiple valid FX deals in a batch"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All deals imported successfully', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('SUCCESS');",
+                  "    pm.expect(jsonData.totalReceived).to.eql(3);",
+                  "    pm.expect(jsonData.successCount).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import Deal - Duplicate Rejection",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-001\",\n        \"fromCurrencyCode\": \"GBP\",\n        \"toCurrencyCode\": \"JPY\",\n        \"dealTimestamp\": \"2024-01-16T10:30:00\",\n        \"dealAmount\": 2000000.00\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            },
+            "description": "Attempt to import a deal with an existing ID (should be rejected)"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Duplicate deal is rejected', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('FAILED');",
+                  "    pm.expect(jsonData.results[0].status).to.eql('DUPLICATE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import Deal - Partial Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-PARTIAL-001\",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000000.50\n    },\n    {\n        \"dealUniqueId\": \"FX-PARTIAL-002\",\n        \"fromCurrencyCode\": \"invalid\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000000.50\n    },\n    {\n        \"dealUniqueId\": \"FX-PARTIAL-003\",\n        \"fromCurrencyCode\": \"GBP\",\n        \"toCurrencyCode\": \"JPY\",\n        \"dealTimestamp\": \"2024-01-15T11:00:00\",\n        \"dealAmount\": 500000.00\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            },
+            "description": "Import batch with some valid and some invalid deals (demonstrates no-rollback behavior)"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 207 Multi-Status', function () {",
+                  "    pm.response.to.have.status(207);",
+                  "});",
+                  "",
+                  "pm.test('Partial success response', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('PARTIAL');",
+                  "    pm.expect(jsonData.successCount).to.eql(2);",
+                  "    pm.expect(jsonData.failedCount).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test('Valid deals are saved (no rollback)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results[0].status).to.eql('SUCCESS');",
+                  "    pm.expect(jsonData.results[1].status).to.eql('FAILED');",
+                  "    pm.expect(jsonData.results[2].status).to.eql('SUCCESS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests",
+      "item": [
+        {
+          "name": "Validation - Missing Deal ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": null,\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000000.50\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions dealUniqueId', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results[0].errors.join()).to.include('dealUniqueId');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validation - Invalid Currency Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-VAL-001\",\n        \"fromCurrencyCode\": \"usd\",\n        \"toCurrencyCode\": \"EURO\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000000.50\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Errors include currency validation failures', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var errors = jsonData.results[0].errors.join();",
+                  "    pm.expect(errors).to.include('CurrencyCode');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validation - Negative Amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-VAL-002\",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": -1000.00\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions amount must be greater than zero', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results[0].errors.join()).to.include('greater than zero');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validation - Missing All Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": null,\n        \"fromCurrencyCode\": null,\n        \"toCurrencyCode\": null,\n        \"dealTimestamp\": null,\n        \"dealAmount\": null\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('All validation errors collected', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.results[0].errors.length).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validation - Empty Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edge Cases",
+      "item": [
+        {
+          "name": "Edge - Large Amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-EDGE-LARGE\",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 999999999999.9999\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Large amount is accepted', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('SUCCESS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edge - Minimum Valid Amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX-EDGE-MIN\",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 0.0001\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Minimum valid amount is accepted', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('SUCCESS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edge - Special Characters in Deal ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"FX/2024-01-15/USD-EUR/001\",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000.00\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Special characters in deal ID are accepted', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('SUCCESS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edge - Deal ID with Spaces (Trimmed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"dealUniqueId\": \"  FX-TRIM-001  \",\n        \"fromCurrencyCode\": \"USD\",\n        \"toCurrencyCode\": \"EUR\",\n        \"dealTimestamp\": \"2024-01-15T10:30:00\",\n        \"dealAmount\": 1000.00\n    }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/deals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "deals"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Deal ID is trimmed and accepted', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('SUCCESS');",
+                  "    pm.expect(jsonData.results[0].dealUniqueId).to.eql('FX-TRIM-001');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -25,8 +25,8 @@ public class DealController {
         if (response.getFailedCount() > 0) {
             log.warn("Import request resulted in {} failures", response.getFailedCount());
         }
-        log.info("Import request processed - Status: {}, Success: {}, Failed: {}", 
-                 response.getStatus(), response.getSuccessCount(), response.getFailedCount());
+        log.info("Import request processed - Status: {}, Success: {}, Failed: {}",
+                response.getStatus(), response.getSuccessCount(), response.getFailedCount());
         return ResponseEntity.status(response.getStatus().httpStatus()).body(response);
     }
 }
